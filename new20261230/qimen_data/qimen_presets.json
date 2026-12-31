@@ -1,0 +1,99 @@
+{
+  "_meta": {
+    "file": "qimen_presets.json",
+    "version": "1.0.0",
+    "updated": "2026-12-29",
+    "desc": "奇门引擎面向用户的固定话术/标题/说明句预设 + 共用常量 + 号码模块预留骨架。动态数据由代码拼装，占位符 {{name}} 由 FORMAT_SPEC 格式化。",
+    "changelog": [
+      {"version": "1.0.0", "date": "2026-12-29", "note": "从 qimen_engine_stable.py 外提全部硬编码话术；新增 shared_constants 与 phone 骨架"}
+    ]
+  },
+
+  "shared_constants": {
+    "_note": "号码模块借鉴来的共用常量；不替换现有 WX_SHENG/WX_KE，仅供交叉校验/未来号码模块引用",
+    "wuxing_code": {"金": 0, "水": 1, "木": 2, "火": 3, "土": 4},
+    "relation_code_map": {
+      "0": "比劫/同行",
+      "1": "食伤/我生",
+      "2": "财/我克",
+      "3": "官杀/克我",
+      "4": "印/生我"
+    },
+    "relation_formula": "(宫数字 + 5 - 对象数字) % 5"
+  },
+
+  "header": {
+    "lunar_prefix": "农历：",
+    "lunar_na": "农历：N/A",
+    "term_line": "{{term}}：{{term_time}}　{{next_term}}：{{next_time}}",
+    "ganzhi_line": "干支：{{year}}年　{{month}}月　{{day}}日　{{hour}}时",
+    "xunkong_line": "旬空：{{ky}}空　{{km}}空　{{kd}}空　{{kh}}空",
+    "zhifu_zhishi_line": "直符：{{star}}(本宫{{zfu_palace}})　直使：{{gate}}(本宫{{zshi_palace}})　旬首：{{xun}}",
+    "fuyin_fanyin_line": "伏吟：{{fuyin}}　反吟：{{fanyin}}",
+    "fuyin_yes": "是",
+    "fuyin_no": "否",
+    "special_prefix": "特殊格局：",
+    "special_sep": "；"
+  },
+
+  "palaces_mark": {
+    "mark_line": "标记：行1八神+空马；行2星伏/星反+九星|天盘干；行3门迫/门伏/门反+八门|地盘干；行4隐干+隐八神|格局；空亡假空×0.6/真空×0.2"
+  },
+
+  "time_day_relation": {
+    "time_sheng_day": "时宫日宫（日为主）：{{t_label}}生{{d_label}}，客生主，日宫得助。助力：{{w_day}}×{{ratio}} 或 {{w_day}}{{gain_str}}",
+    "bihe": "时宫日宫（日为主）：{{t_label}}与{{d_label}}比和，无损益。日宫权重 {{w_day}} + 0，时宫权重 {{w_time}}",
+    "time_ke_day": "时宫日宫（日为主）：{{t_label}}克{{d_label}}，客克主，损在我。日宫:时宫 = {{w_day}}:{{w_time}}（日宫受制）",
+    "day_sheng_time": "时宫日宫（日为主）：{{d_label}}生{{t_label}}，主生客，日宫耗散。日宫折减：{{w_day}}÷{{drain_factor}} ≈ {{remaining}}",
+    "day_ke_time": "时宫日宫（日为主）：{{d_label}}克{{t_label}}，主克客，损在他（半实半虚）。日宫:时宫 = {{w_day}}:{{w_time}}",
+    "unknown": "时宫日宫：关系未判定",
+    "d_label": "日宫{{d_gong}}({{d_wx}})",
+    "t_label": "时宫{{t_gong}}({{t_wx}})"
+  },
+
+  "keying_titles": {
+    "keying81_title": "十干克应（详细版：全部天盘×地盘组合，不裁剪；优先 100 条；值符宫叠加）",
+    "keying_phone_ref_title": "十干克应（号码侧白话参考）",
+    "gate_keying_title": "八门克应",
+    "star_gate_keying_title": "星门克应",
+    "patterns_detail_title": "特殊格局（详细版：宫位 + 引文）",
+    "palace_prefix": "第{{g}}宫",
+    "global_prefix": "全局"
+  },
+
+  "ruleset": {
+    "lines": [
+      "【排盘口径】",
+      "  流派：时家转盘奇门（拆补法 + 转宫层 + 扩展层）",
+      "  定局：按当前所处二十四节气（含中气）决定阴阳遁；日干支每 5 日一元循环",
+      "  地盘：阳遁顺布 戊己庚辛壬癸丁丙乙；阴遁逆布同序列",
+      "  值符：随时干落宫（时干为甲取旬首所遁之仪）",
+      "  值使：旬首地盘宫逐时沿九宫数序移宫（阳顺阴逆），中五寄坤",
+      "  中宫：地盘干寄坤二；天禽随天芮转出到天芮落宫",
+      "  晚子时：23:00-24:00 仍属当日（与早子时 00:00-01:00 同属一天），日柱不换；",
+      "          时柱按子时计。不采用“23 点换日/夜子时换日”口径。",
+      "  空亡：采用时柱旬空（日柱旬空见 header 旬空行）",
+      "  驿马：采用时支驿马（日支驿马可在扩展层取用）",
+      "  门迫：门克宫（宫克门为门受制，不混用）",
+      "  格局：五不遇时 / 六仪击刑 / 伏吟 / 反吟 / 门迫 / 时干入墓 / 天网四张 / 三奇受制",
+      "        + qimen_geju.json 全表（天网四张、三奇受制 采用简化口径，见注释）",
+      "  克应：十干克应全组合（不裁剪）+ 八门克应 + 星门克应（若数据表存在则查表）"
+    ]
+  },
+
+  "batch_log": {
+    "format_note1": "格式：紧凑九宫格（format_qimen_chart 渲染）+ 详细版克应与格局",
+    "format_note2": "      每盘附带 Q2 完整九宫编码行；完整编码数据见 qimen_batch_{{year}}_q2.txt",
+    "render_fail": "  [紧凑格式渲染失败] {{err}}",
+    "analysis_end": "【分析结束】"
+  },
+
+  "phone": {
+    "_note": "号码解读模块预留骨架；逻辑（评分/枚举/关系矩阵）未实现，文本数据见 qimen_phone_texts.json",
+    "_status": "skeleton_only",
+    "sections_reserved": ["explain_b", "explain_c", "explain_output", "explain_bad_return", "explain_d"],
+    "scoring_model": {"base": 100, "note": "jx 起扣模型，规则表待结构化"},
+    "enumerate_ranges": {"g": [1, 9], "s": [1, 8], "x": [1, 9], "m": [1, 8], "t": [0, 9], "d": [0, 9], "skip_g5": true},
+    "thresholds": {"verygood_min": 2, "score_min": 90, "note": "89<goodBad 且 1<verygood 为‘大吉大利’"}
+  }
+}
